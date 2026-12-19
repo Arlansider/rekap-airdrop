@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>HunterDrop — Rekap Garapan Airdrop</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header Atas -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">🪂</div>
+          <div>
+            <h1 class="brand-title">HunterDrop</h1>
+            <p class="brand-sub" id="reset-header-info">Reset harian 07:00 WIB</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button type="button" class="sync-pill" id="btn-header-sync" title="Status Sinkronisasi HP & Laptop">
+            <span class="sync-dot" id="header-sync-dot"></span>
+            <span id="header-sync-text">Lokal</span>
+          </button>
+          <button type="button" class="btn-icon" id="btn-theme-toggle" title="Ganti Tema Terang/Gelap" aria-label="Ganti Tema">
+            🌙
+          </button>
+          <button type="button" class="btn btn-primary btn-add-top" id="btn-add-top" aria-label="Tambah Garapan">
+            <span>＋</span><span class="btn-add-label"> Tambah Garapan</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigasi Utama (Atas untuk HP & Laptop — bebas dari badge bawah) -->
+      <nav class="main-nav" aria-label="Menu Utama">
+        <button type="button" class="nav-tab active" data-tab="today">
+          <span class="nav-ico">⚡</span>
+          <span class="nav-txt">Hari Ini</span>
+          <span class="nav-badge" id="badge-today-desktop" hidden>0</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="projects">
+          <span class="nav-ico">📋</span>
+          <span class="nav-txt">Garapan</span>
+          <span class="nav-badge warn" id="badge-projects-desktop" hidden>0</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="recap">
+          <span class="nav-ico">📊</span>
+          <span class="nav-txt">Rekap</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="sync">
+          <span class="nav-ico">☁️</span>
+          <span class="nav-txt">Sinkron</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Banner Install Aplikasi (Muncul di HP/Browser yang mendukung) -->
+    <div class="install-bar" id="install-bar" hidden>
+      <div class="install-bar-inner">
+        <span>📲 <strong>Pasang HunterDrop</strong> ke layar utama HP biar makin ringan!</span>
+        <div style="display:flex;gap:6px;align-items:center">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-install-banner">Instal</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-dismiss-install" aria-label="Tutup">✕</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Konten Utama -->
+    <main class="main-content" id="main-view"></main>
+  </div>
+
+  <!-- Modal Tambah / Edit Garapan -->
+  <div class="modal-backdrop" id="project-modal" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-header">
+        <h2 id="modal-title">Tambah Garapan Baru</h2>
+        <div style="display:flex;align-items:center;gap:8px">
+          <button type="submit" form="project-form" class="btn btn-primary btn-sm">Simpan</button>
+          <button type="button" class="btn-icon" id="btn-close-modal" aria-label="Tutup">✕</button>
+        </div>
+      </div>
+      <form id="project-form" class="modal-body">
+        <input type="hidden" id="field-id" />
+
+        <div class="form-row two-col">
+          <div class="form-group">
+            <label for="field-name">Nama Project / Garapan *</label>
+            <input type="text" id="field-name" required placeholder="Contoh: Monad Testnet, Grass, Abstract..." autocomplete="off" />
+          </div>
+          <div class="form-group">
+            <label for="field-status">Status Garapan</label>
+            <select id="field-status">
+              <option value="live">🟢 Masih Live (Aktif)</option>
+              <option value="waitlist">⏳ Waitlist / Early</option>
+              <option value="snapshot">📸 Sudah Snapshot (Tunggu TGE)</option>
+              <option value="claimable">🎁 Cek Alokasi / Claimable!</option>
+              <option value="landed">🏆 JP / Sudah Landing</option>
+              <option value="ended">💀 Ended / Abu (Selesai)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row three-col">
+          <div class="form-group">
+            <label for="field-category">Kategori</label>
+            <select id="field-category">
+              <option value="testnet">Testnet</option>
+              <option value="depin">DePIN / Extension</option>
+              <option value="retro">Retro / Mainnet</option>
+              <option value="quest">Social / Quest</option>
+              <option value="telegram">MiniApp / Bot</option>
+              <option value="waitlist">Waitlist / Form</option>
+              <option value="node">Node / Validator</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="field-priority">Prioritas</label>
+            <select id="field-priority">
+              <option value="high">🔥 Utama (Wajib)</option>
+              <option value="medium" selected>⚡ Rutin (Sedang)</option>
+              <option value="low">🌱 Santai (Sampingan)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="field-chain">Chain / Network</label>
+            <input type="text" id="field-chain" placeholder="Solana, Base, EVM..." />
+          </div>
+        </div>
+
+        <div class="form-row two-col">
+          <div class="form-group">
+            <label for="field-wallet">Akun / Wallet yang Dipakai</label>
+            <input type="text" id="field-wallet" placeholder="Misal: EVM Utama #1 / Semua Akun" />
+          </div>
+          <div class="form-group">
+            <label for="field-progress">Poin / Level / Tier Saat Ini</label>
+            <input type="text" id="field-progress" placeholder="Misal: 14,500 XP · Tier Gold" />
+          </div>
+        </div>
+
+        <div class="form-row two-col">
+          <div class="form-group">
+            <label for="field-url">Link Garapan Utama (URL)</label>
+            <input type="url" id="field-url" placeholder="https://..." />
+          </div>
+          <div class="form-group">
+            <label for="field-faucet">Link Kedua (Faucet / Quest / Discord)</label>
+            <input type="url" id="field-faucet" placeholder="https://..." />
+          </div>
+        </div>
+
+        <!-- Pengaturan Daily Task -->
+        <div class="form-box">
+          <label class="switch-row">
+            <input type="checkbox" id="field-has-daily" checked />
+            <span><strong>Masukkan ke Checklist Harian</strong> (Reset otomatis tiap 07:00 WIB)</span>
+          </label>
+          <div id="subtasks-section" class="subtasks-editor">
+            <p class="hint-text">Rincian tugas harian (opsional — kosongkan jika cukup 1x centang selesai):</p>
+            <div id="subtasks-list" class="subtasks-list"></div>
+            <div class="subtask-add-row">
+              <input type="text" id="new-subtask-input" placeholder="Ketik sub-task (misal: Klaim Faucet, Swap 3x)..." />
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-add-subtask">＋ Tambah</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pengaturan Pengingat Update / Deadline -->
+        <div class="form-box warn-box">
+          <label class="switch-row">
+            <input type="checkbox" id="field-needs-update" />
+            <span><strong>⚠️ Tandai "Perlu Di-update / Cek Segera"</strong></span>
+          </label>
+          <div class="form-row two-col mt-8">
+            <div class="form-group">
+              <label for="field-update-reason">Catatan Update (Apa yang harus dicek?)</label>
+              <input type="text" id="field-update-reason" placeholder="Misal: Bind wallet sebelum TGE / Quest baru" />
+            </div>
+            <div class="form-group">
+              <label for="field-deadline">Deadline Penting (Opsional)</label>
+              <input type="date" id="field-deadline" />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row two-col">
+          <div class="form-group">
+            <label for="field-cost">Modal / Biaya Gas ($ USD)</label>
+            <input type="number" step="0.01" min="0" id="field-cost" placeholder="0" />
+          </div>
+          <div class="form-group">
+            <label for="field-reward">Hasil Cuan / JP ($ USD)</label>
+            <input type="number" step="0.01" min="0" id="field-reward" placeholder="0" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="field-notes">Catatan Garapan (Pengganti Notepad)</label>
+          <textarea id="field-notes" rows="3" placeholder="Tulis strategi, jawaban quiz, daftar dApps yang digarap, dll..."></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="btn-cancel-modal">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Garapan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notifikasi Ringan -->
+  <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

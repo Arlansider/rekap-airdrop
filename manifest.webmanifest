@@ -1,0 +1,31 @@
+{
+  "name": "HunterDrop — Rekap Garapan Airdrop",
+  "short_name": "HunterDrop",
+  "description": "Aplikasi rekap garapan airdrop harian (reset 07:00 WIB) & audit akhir bulan untuk HP dan Laptop.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

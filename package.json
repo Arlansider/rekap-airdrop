@@ -1,0 +1,12 @@
+{
+  "name": "rekap-airdrop",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Aplikasi PWA rekap garapan airdrop harian & audit bulanan dengan sinkronisasi Supabase (HP & Laptop)",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/",
+    "icons": "node tools/gen-icons.js"
+  }
+}
